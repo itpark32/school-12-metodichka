@@ -20,8 +20,9 @@ def reading_range(markdown):
     lines = sum(sum(bool(line.strip()) for line in code.splitlines()) for code in blocks)
     prose = re.sub(r'^```[^\n]*\n.*?^```', '', content, flags=re.M | re.S)
     prose = re.sub(r'!?\[([^\]]*)\]\([^)]*\)', r'\1', prose)
-    prose = re.sub(r'<[^>]+>', ' ', prose)
-    prose = re.sub(r'\{[^}\n]*\}', '', prose)
+    # Убираем HTML-теги и атрибуты MkDocs, сохраняя сравнения и выражения в примерах.
+    prose = re.sub(r'</?[A-Za-z][\w:-]*(?=[\s/>])[^<>]*>', ' ', prose)
+    prose = re.sub(r'\{\s*[.#][^}\n]*\}', '', prose)
     words = len(re.findall(r'\w+', html.unescape(prose)))
     low = max(1, math.ceil(words / 160 + lines / 18))
     high = max(low + 1, math.ceil(words / 110 + lines / 10))
